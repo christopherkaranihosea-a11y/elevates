@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Elevate System — Secure access</title><link rel="stylesheet" href="/theme.css"></head>
+<body style="min-height:100vh;display:grid;place-items:center;padding:20px">
+<main class="panel" style="width:min(460px,100%);padding:30px">
+<div class="brand">ELEVATE<span>.</span></div><div class="tag">SECURE MEMBER ACCESS</div>
+<h1 id="heading" style="font:800 27px Manrope;margin:22px 0 8px">Join the community.</h1>
+<p id="desc" class="muted">Use your email to create a member account or sign in. We will verify your email with a one-time code.</p>
+<div id="authArea">
+<div class="row" style="gap:10px;margin:18px 0"><button type="button" class="btn" id="createMode" style="flex:1">Create account</button><button type="button" class="btn secondary" id="signInMode" style="flex:1">Sign in</button></div>
+<form id="form"><div class="field"><label>Email address</label><input id="email" type="email" required autocomplete="username" placeholder="you@example.com"></div>
+<div class="field" id="codebox" hidden><label>Six-digit email verification code</label><input id="code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="000000"></div>
+<button class="btn" id="submit" style="width:100%">Create my account</button></form>
+</div>
+<div id="pinArea" hidden>
+<div class="notice" style="margin:15px 0;padding:13px;border-radius:10px;background:#eef5ef;color:#244b35;font-size:13px">Your email has been verified. Create a private six-digit PIN or enter your existing PIN to unlock your Elevate account. Never share it with anyone.</div>
+<form id="pinForm"><div class="field"><label id="pinLabel">Create a six-digit PIN</label><input id="pin" type="password" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="new-password" required placeholder="••••••"></div>
+<div class="field" id="confirmBox"><label>Confirm your PIN</label><input id="confirmPin" type="password" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="new-password" placeholder="••••••"></div>
+<button class="btn" id="pinSubmit" style="width:100%">Save PIN and continue</button></form>
+</div>
+<p id="error" style="color:#a53d35;margin-top:12px;min-height:22px"></p>
+<div class="notice" style="margin-top:16px;padding:13px;border-radius:10px;background:#f2f5f2;color:#385542;font-size:13px"><b>Separate accounts:</b> Each account has its own verified email and PIN. To use another account, sign out and register or sign in with that account's own email address.</div>
+<div class="field" style="margin-top:14px"><label>Phone registration</label><button type="button" class="btn secondary" style="width:100%;opacity:.72" disabled>Coming after Firebase setup</button><small class="muted">SMS sign-in is not active yet. We must connect and configure a Firebase project before accepting phone numbers.</small></div>
+<div class="notice" style="margin-top:16px"><b>Elevate Company Membership</b><p style="margin:7px 0">Apply for an Elevate Company ID or access the Company Member Portal.</p><div class="row" style="flex-wrap:wrap"><a href="/apply-id.html">Apply for Company ID</a><a href="/company-portal.html">Company Member Portal</a></div></div><p class="muted" style="margin-top:16px;font-size:12px">The PIN adds an account lock after email verification. OC transfers require the PIN again.</p>
+</main>
+<script>
+const A=window.hatchable.auth,form=document.getElementById('form'),email=document.getElementById('email'),code=document.getElementById('code'),box=document.getElementById('codebox'),submit=document.getElementById('submit'),error=document.getElementById('error');
+const authArea=document.getElementById('authArea'),pinArea=document.getElementById('pinArea'),pinForm=document.getElementById('pinForm'),pinInput=document.getElementById('pin'),confirmPin=document.getElementById('confirmPin'),confirmBox=document.getElementById('confirmBox'),pinSubmit=document.getElementById('pinSubmit');
+let step=0,mode='create',pinMode='set',currentUserId='';
+const requestedNext=new URLSearchParams(location.search).get('next');
+const safeNext=requestedNext&&requestedNext.startsWith('/')&&!requestedNext.startsWith('//')?requestedNext:'/';
+function setMode(next){mode=next;step=0;box.hidden=true;email.readOnly=false;code.value='';submit.textContent=next==='create'?'Create my account':'Send sign-in code';document.getElementById('heading').textContent=next==='create'?'Join the community.':'Welcome back.';document.getElementById('desc').textContent=next==='create'?'Enter your email to create a member account. We will send a verification code.':'Enter the email address linked to your member account. We will send a sign-in code.';document.getElementById('createMode').className=next==='create'?'btn':'btn secondary';document.getElementById('signInMode').className=next==='signin'?'btn':'btn secondary'}
+function showPin(session,configured){currentUserId=session.user.id;authArea.hidden=true;pinArea.hidden=false;error.textContent='';pinInput.value='';confirmPin.value='';pinMode=configured?'verify':'set';confirmBox.hidden=configured;document.getElementById('heading').textContent=configured?'Enter your security PIN':'Create your security PIN';document.getElementById('desc').textContent=configured?'Verify your six-digit PIN to unlock your account.':'Set a six-digit PIN for this account. You will use it after verifying your identity at login.';document.getElementById('pinLabel').textContent=configured?'Six-digit account PIN':'Create a six-digit PIN';pinSubmit.textContent=configured?'Unlock account':'Save PIN and continue';pinInput.focus()}
+async function beginPin(session){const r=await fetch('/api/security/pin');const d=await r.json();if(!r.ok)throw new Error(d.error||'Unable to check PIN settings');showPin(session,d.pin_configured)}
+async function currentSession(){const s=await A.getSession();if(s&&s.user)await beginPin(s)}
+document.getElementById('createMode').addEventListener('click',()=>setMode('create'));document.getElementById('signInMode').addEventListener('click',()=>setMode('signin'));setMode('create');
+currentSession().catch(e=>{error.textContent=e.message||'Unable to check your account.'});
+form.addEventListener('submit',async e=>{e.preventDefault();submit.disabled=true;error.textContent='';try{if(step===0){await A.startLogin({email:email.value.trim()});step=1;box.hidden=false;email.readOnly=true;submit.textContent='Verify code';document.getElementById('heading').textContent='Check your email';document.getElementById('desc').textContent='Enter the verification code sent to your email address.';code.focus()}else{await A.verifyCode({email:email.value.trim(),code:code.value.trim()});const s=await A.getSession();if(!s||!s.user)throw new Error('Verification succeeded, but the account session was not found. Please sign in again.');await beginPin(s)}}catch(e){error.textContent=e.message||'Unable to continue. Try again.'}finally{submit.disabled=false}});
+pinForm.addEventListener('submit',async e=>{e.preventDefault();pinSubmit.disabled=true;error.textContent='';try{const payload=pinMode==='set'?{action:'set',pin:pinInput.value,confirm_pin:confirmPin.value}:{action:'verify',pin:pinInput.value};const r=await fetch('/api/security/pin',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});const d=await r.json();if(!r.ok)throw new Error(d.error||'PIN verification failed');sessionStorage.setItem('elevate_pin_user',currentUserId);location.replace(safeNext)}catch(e){error.textContent=e.message||'Unable to verify PIN.'}finally{pinSubmit.disabled=false}});
+</script></body></html>

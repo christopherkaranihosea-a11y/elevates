@@ -1,0 +1,1 @@
+ALTER TABLE company_id_applications ADD COLUMN IF NOT EXISTS sub_location TEXT NOT NULL DEFAULT '';

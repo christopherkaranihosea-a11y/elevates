@@ -1,0 +1,8 @@
+CREATE TABLE IF NOT EXISTS direct_threads (id BIGSERIAL PRIMARY KEY,user_a TEXT NOT NULL,user_b TEXT NOT NULL,created_at TIMESTAMPTZ NOT NULL DEFAULT now(),CONSTRAINT direct_threads_pair_unique UNIQUE(user_a,user_b),CONSTRAINT direct_threads_ordered CHECK(user_a < user_b));
+CREATE TABLE IF NOT EXISTS direct_messages (id BIGSERIAL PRIMARY KEY,thread_id BIGINT NOT NULL REFERENCES direct_threads(id) ON DELETE CASCADE,sender_user_id TEXT NOT NULL,body TEXT NOT NULL,created_at TIMESTAMPTZ NOT NULL DEFAULT now());
+CREATE INDEX IF NOT EXISTS direct_messages_thread_idx ON direct_messages(thread_id,id);
+CREATE TABLE IF NOT EXISTS chat_groups (id BIGSERIAL PRIMARY KEY,name TEXT NOT NULL,description TEXT NOT NULL DEFAULT '',privacy TEXT NOT NULL CHECK(privacy IN ('public','private')),created_by TEXT NOT NULL,created_at TIMESTAMPTZ NOT NULL DEFAULT now());
+CREATE TABLE IF NOT EXISTS chat_group_members (group_id BIGINT NOT NULL REFERENCES chat_groups(id) ON DELETE CASCADE,member_id TEXT NOT NULL,role TEXT NOT NULL DEFAULT 'member',joined_at TIMESTAMPTZ NOT NULL DEFAULT now(),PRIMARY KEY(group_id,member_id));
+CREATE TABLE IF NOT EXISTS chat_group_messages (id BIGSERIAL PRIMARY KEY,group_id BIGINT NOT NULL REFERENCES chat_groups(id) ON DELETE CASCADE,sender_user_id TEXT NOT NULL,body TEXT NOT NULL,created_at TIMESTAMPTZ NOT NULL DEFAULT now());
+CREATE INDEX IF NOT EXISTS chat_group_messages_idx ON chat_group_messages(group_id,id);
+CREATE INDEX IF NOT EXISTS chat_group_members_user_idx ON chat_group_members(member_id,group_id);

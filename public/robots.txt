@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://elevate-system-hub.hatchable.site/sitemap.xml

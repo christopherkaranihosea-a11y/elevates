@@ -1,0 +1,3 @@
+import { db } from 'hatchable';
+export const access='user'; export const methods=['POST'];
+export default async function(req,res){const id=Number((req.body||{}).conference_id);if(!Number.isInteger(id)||id<1)return res.status(400).json({error:'Invalid conference.'});const r=await db.query('INSERT INTO conference_attendees(conference_id,user_id) SELECT id,$2 FROM conferences WHERE id=$1 ON CONFLICT DO NOTHING RETURNING conference_id',[id,req.user.id]);if(!r.rows.length){const x=await db.query('SELECT id FROM conferences WHERE id=$1',[id]);if(!x.rows.length)return res.status(404).json({error:'Conference not found.'});}res.json({joined:true});}

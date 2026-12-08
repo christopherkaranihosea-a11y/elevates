@@ -1,0 +1,176 @@
+[auth]
+enabled = true
+providers = ["email"]
+
+[ai]
+required = true
+providers = ["google"]
+description = "Powers the Elevate System member assistant using Google Gemini."
+
+[[config]]
+name = "ai_provider"
+default = "google"
+description = "AI provider used by Elevate Assistant. Keep set to google for Gemini."
+
+[[config]]
+name = "ai_default_model"
+default = "gemini"
+description = "Default model used by Elevate Assistant. Keep set to gemini."
+
+[[secret]]
+name = "MEMBER_RECORDS_ENCRYPTION_KEY"
+required = false
+expose = true
+description = "Required by Company Desk registration and the Company Member Portal. Set a cryptographically random secret of at least 32 characters. Keep it private; changing it later requires re-encrypting existing protected records."
+
+[[secret]]
+name = "MPESA_CONSUMER_KEY"
+required = false
+description = "Safaricom Daraja consumer key. Keep private."
+[[secret]]
+name = "MPESA_CONSUMER_SECRET"
+required = false
+description = "Safaricom Daraja consumer secret. Keep private."
+[[secret]]
+name = "MPESA_SHORTCODE"
+required = false
+description = "Safaricom Paybill or Till shortcode used by Elevate."
+[[secret]]
+name = "MPESA_PASSKEY"
+required = false
+description = "Daraja Lipa na M-Pesa Online passkey."
+[[secret]]
+name = "MPESA_ENV"
+required = false
+description = "Set to sandbox for testing or production after Safaricom approval."
+[[secret]]
+name = "MPESA_TRANSACTION_TYPE"
+required = false
+description = "CustomerPayBillOnline for Paybill or CustomerBuyGoodsOnline for Till."
+[[secret]]
+name = "MPESA_CALLBACK_TOKEN"
+required = false
+description = "Optional random callback URL token for protecting the Safaricom callback."
+[[secret]]
+name = "MPESA_CALLBACK_URL"
+required = false
+description = "Optional full public callback URL; default is Elevate's callback endpoint."
+[[secret]]
+name = "AT_API_KEY"
+required = false
+description = "Africa's Talking API key for SMS, airtime and mobile data."
+[[secret]]
+name = "AT_USERNAME"
+required = false
+description = "Africa's Talking application username."
+[[secret]]
+name = "AT_SENDER_ID"
+required = false
+description = "Approved Africa's Talking SMS sender ID."
+[[secret]]
+name = "AT_ENV"
+required = false
+description = "Set to sandbox for testing or production for live delivery."
+[[secret]]
+name = "AT_DATA_PRODUCT_NAME"
+required = false
+description = "Africa's Talking product name enabled for mobile data bundles."
+
+[[secret]]
+name = "OPENROUTER_API_KEY"
+required = false
+description = "OpenRouter API key for multi-model AI chat, image generation and on-demand examination question generation. Usage is billable by provider/model."
+
+[db.tables.posts]
+read = "public"
+write = "own"
+
+[db.tables.comments]
+read = "public"
+write = "own"
+
+[db.tables.post_likes]
+read = "public"
+write = "own"
+
+[db.tables.conference_attendees]
+read = "public"
+write = "own"
+
+[db.tables.member_profiles]
+read = "public"
+write = "own"
+
+[db.tables.account_security]
+read = "own"
+write = "own"
+
+[db.tables.company_admins]
+read = "own"
+write = "member"
+
+# These ledgers are only accessed through authenticated server routes and the
+# token-protected M-Pesa callback; those routes enforce user_id ownership.
+[db.tables.service_wallets]
+read = "public"
+write = "public"
+
+[db.tables.service_transactions]
+read = "public"
+write = "public"
+
+[db.tables.service_payment_requests]
+read = "own"
+write = "own"
+
+[db.tables.marketplace_products]
+read = "public"
+write = "public"
+
+[db.tables.telco_bundle_catalog]
+read = "public"
+write = "member"
+
+[db.tables.service_credit_packages]
+read = "public"
+write = "member"
+
+[db.tables.telco_bundle_orders]
+read = "public"
+write = "public"
+
+[db.tables.mpesa_payments]
+read = "public"
+write = "public"
+
+[db.tables.external_sms_messages]
+read = "own"
+write = "own"
+
+[db.tables.notifications]
+read = "own"
+write = "own"
+
+[db.tables.student_resources]
+read = "public"
+write = "own"
+
+[db.tables.exam_attempts]
+read = "own"
+write = "own"
+
+[db.tables.exam_sessions]
+read = "own"
+write = "own"
+
+[db.tables.student_files]
+read = "own"
+write = "own"
+
+[db.tables.ai_usage]
+read = "own"
+write = "own"
+
+[[cron]]
+path = "/api/jobs/resource-cleanup"
+schedule = "0 2 * * *"
